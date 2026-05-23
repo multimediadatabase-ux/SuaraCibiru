@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Campus Hub - Pendidikan Kewarganegaraan Praktis UPI Cibiru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for interactive looking UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Pie Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js for Client-Side PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- CUSTOM TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Left Nav Brand -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <div class="bg-rose-900 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-building-shield text-lg animate-pulse"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">Civic<span class="text-rose-900">Hub</span></span>
+                            <span class="text-[9px] text-slate-500 font-bold tracking-wider mt-0.5">UPI KAMPUS CIBIRU</span>
+                        </div>
+                    </div>
+                    <!-- Navigation Tabs -->
+                    <div class="hidden lg:ml-8 lg:flex lg:space-x-1">
+                        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold text-rose-900 bg-rose-50 transition-all">
+                            <i class="fa-solid fa-chart-pie mr-1.5"></i> Civic Hub
+                        </button>
+                        <button onclick="switchTab('tracker')" id="nav-tracker" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-900 hover:bg-slate-50 transition-all">
+                            <i class="fa-solid fa-list-check mr-1.5"></i> Policy Tracker
+                        </button>
+                        <button onclick="switchTab('townhall')" id="nav-townhall" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-900 hover:bg-slate-50 transition-all">
+                            <i class="fa-solid fa-comments mr-1.5"></i> Town Hall
+                        </button>
+                        <button onclick="switchTab('kuis')" id="nav-kuis" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-900 hover:bg-slate-50 transition-all">
+                            <i class="fa-solid fa-trophy mr-1.5"></i> Kuis PKn
+                        </button>
+                    </div>
+                </div>
+                <!-- Right Nav: SSO & Edit Profile Access -->
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        SSO Terhubung
+                    </span>
+                    <!-- Trigger Profile Edit Modal on Click -->
+                    <button onclick="showModal('editProfileModal')" class="flex items-center gap-2.5 pl-3 border-l border-slate-200 hover:bg-slate-50 p-2 rounded-xl transition-all text-left">
+                        <div class="relative w-9 h-9">
+                            <img id="navAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-full h-full rounded-full object-cover border-2 border-rose-900 shadow-sm">
+                            <span class="absolute -bottom-1 -right-1 bg-rose-900 text-white w-4 h-4 rounded-full flex items-center justify-center text-[8px] border border-white">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="hidden md:block">
+                            <p id="navProfileName" class="text-xs font-bold text-slate-900 leading-tight">Adi Darmawan</p>
+                            <p id="navProfileNIM" class="text-[9px] text-slate-500 font-semibold">NIM. 2401082001</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div class="lg:hidden flex justify-around border-t border-slate-100 bg-white py-2 shadow-inner">
+            <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="flex flex-col items-center text-rose-900">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span class="text-[9px] mt-0.5 font-bold">Civic Hub</span>
+            </button>
+            <button onclick="switchTab('tracker')" id="mob-nav-tracker" class="flex flex-col items-center text-slate-500">
+                <i class="fa-solid fa-list-check text-base"></i>
+                <span class="text-[9px] mt-0.5 font-semibold">Tracker</span>
+            </button>
+            <button onclick="switchTab('townhall')" id="mob-nav-townhall" class="flex flex-col items-center text-slate-500">
+                <i class="fa-solid fa-comments text-base"></i>
+                <span class="text-[9px] mt-0.5 font-semibold">Town Hall</span>
+            </button>
+            <button onclick="switchTab('kuis')" id="mob-nav-kuis" class="flex flex-col items-center text-slate-500">
+                <i class="fa-solid fa-trophy text-base"></i>
+                <span class="text-[9px] mt-0.5 font-semibold">Kuis PKn</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 shadow-sm">
+
+        <!-- ================= PAGE 1: CIVIC HUB ================= -->
+        <section id="page-dashboard" class="space-y-8 animate-fadeIn">
+            <!-- Hero Banner -->
+            <div class="relative bg-gradient-to-r from-rose-950 via-rose-900 to-amber-700 rounded-2xl overflow-hidden shadow-xl text-white">
+                <div class="absolute inset-0 bg-black/10 mix-blend-multiply"></div>
+                <div class="relative p-6 sm:p-10 max-w-3xl space-y-4 z-10">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md text-white border border-white/20">
+                        <i class="fa-solid fa-bullhorn mr-1.5 text-amber-300"></i> Info Pemira UPI Cibiru 2026
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Sukseskan PEMIRA Kampus: Kawal Kepemimpinan BEM UPI Cibiru!</h1>
+                    <p class="text-sm sm:text-base text-rose-50 opacity-90 leading-relaxed">
+                        Pendidikan Kewarganegaraan sejati dipraktikkan langsung di lingkungan terdekat kita. Dari sini kita mengasah ketajaman berpikir konstitusional dan tanggung jawab moral sebagai mahasiswa Universitas Pendidikan Indonesia Kampus Cibiru.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="switchTab('tracker')" class="px-5 py-2.5 bg-white text-rose-900 font-bold rounded-xl shadow-sm hover:bg-rose-50 transition-all text-xs">
+                            <i class="fa-solid fa-search mr-1.5"></i> Track Realisasi BEM
+                        </button>
+                        <button onclick="showModal('infoPemiraModal')" class="px-5 py-2.5 bg-rose-950/50 backdrop-blur-sm border border-white/30 font-semibold rounded-xl hover:bg-rose-950/70 transition-all text-xs">
+                            Panduan Memilih Cerdas
+                        </button>
+                    </div>
+                </div>
+                <!-- Banner Graphic Decorative Accent -->
+                <div class="absolute right-0 bottom-0 top-0 w-1/3 hidden lg:flex items-center justify-center pr-10">
+                    <i class="fa-solid fa-check-to-slot text-[120px] text-white/10"></i>
+                </div>
+            </div>
+
+            <!-- Quick Stats & Mini Feed Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Realisasi Janji BEM (Pie Chart) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">Realisasi Janji BEM</h3>
+                                <p class="text-[11px] text-slate-500">Kabinet "Multimedia Progresif" 2026</p>
+                            </div>
+                            <span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-lg font-bold uppercase tracking-wider">Tahun Berjalan</span>
+                        </div>
+                        <!-- Canvas Container for ChartJS -->
+                        <div class="relative h-52 flex items-center justify-center">
+                            <canvas id="bemRealisasiChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 text-center text-xs">
+                        <div>
+                            <span class="block font-bold text-emerald-600 text-base">45%</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Tuntas</span>
+                        </div>
+                        <div class="border-x border-slate-100">
+                            <span class="block font-bold text-amber-500 text-base">35%</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Proses</span>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-rose-500 text-base">20%</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Belum</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Feed: Rektorat & BEM Updates -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-900">Mini Feed UPI Cibiru</h3>
+                            <p class="text-xs text-slate-500">Kabar terkini seputar kebijakan Rektorat & program kerja BEM hari ini</p>
+                        </div>
+                        <span class="text-xs text-rose-800 font-semibold cursor-pointer hover:underline">Lihat Semua</span>
+                    </div>
+
+                    <div class="space-y-4 max-h-[260px] overflow-y-auto pr-2">
+                        <!-- Feed Item 1 -->
+                        <div class="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-graduation-cap text-base"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Akademik UPI</span>
+                                    <span class="text-[10px] text-slate-400">1 jam yang lalu</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-900 leading-snug">Sosialisasi Implementasi Kurikulum Multimedia Berbasis AI</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Prodi Pendidikan Multimedia menyelenggarakan forum diskusi mahasiswa terkait penerapan kecerdasan buatan dalam kurikulum praktikum semester ganjil.</p>
+                            </div>
+                        </div>
+
+                        <!-- Feed Item 2 -->
+                        <div class="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-users text-base"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-rose-800 uppercase tracking-wider">BEM REMA UPI CIBIRU</span>
+                                    <span class="text-[10px] text-slate-400">4 jam yang lalu</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-900 leading-snug">Hasil Konsolidasi Layanan Internet Laboratorium Komputer</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Muhamad Ilham Assidik menyatakan pihak birokrasi kampus sepakat melakukan pembaharuan bandwidth internet laborat khusus Pendidikan Multimedia sebesar 1 Gbps.</p>
+                            </div>
+                        </div>
+
+                        <!-- Feed Item 3 -->
+                        <div class="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-circle-exclamation text-base"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">HIMA PMM</span>
+                                    <span class="text-[10px] text-slate-400">Kemarin</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-900 leading-snug">Penyusunan Draf Standardisasi UKM Berbasis Kreatif Digital</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">DPM UPI Cibiru melakukan kajian publik mengenai penyaluran dana kemahasiswaan untuk meningkatkan efektivitas pembiayaan karya digital mahasiswa.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Civic Education Corner Card with Pancasila AI Coach -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 bg-rose-50 border border-rose-100 rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <div class="space-y-2 text-left">
+                        <h3 class="font-bold text-lg text-rose-950">💡 Mengapa Website Ini Ada? (Pilar PKn)</h3>
+                        <p class="text-xs text-rose-800 leading-relaxed">
+                            Pendidikan Kewarganegaraan bukan sekadar hafalan teori Pancasila, melainkan implementasi aksi nyata demokrasi digital. Melalui platform ini, mahasiswa Pendidikan Multimedia dan seluruh sivitas akademika diajak berpartisipasi menerapkan asas transparansi, akuntabilitas, serta kebebasan berpendapat yang beretika luhur.
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0 bg-rose-800 text-white px-4 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider shadow-sm max-w-max">
+                        DEMOKRASI MULTIMEDIA
+                    </div>
+                </div>
+
+                <!-- ✨ AI Civic Assistant / Pancasila AI Coach Mini-Widget -->
+                <div class="bg-gradient-to-br from-rose-900 to-rose-950 text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-rose-800/80 p-1.5 rounded-lg text-amber-300 text-xs shadow-inner"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <h4 class="font-bold text-sm text-white">Konsultan Pancasila ✨</h4>
+                        </div>
+                        <p class="text-[10px] text-rose-100 leading-relaxed">Tanyakan cara mengimplementasikan Pancasila atau menyelesaikan masalah organisasi secara beradab.</p>
+                    </div>
+                    <div class="space-y-2 mt-4">
+                        <input type="text" id="quickAiInput" placeholder="Contoh: Bagaimana cara musyawarah yang baik?" class="w-full text-[10px] p-2 bg-white/10 rounded-lg border border-white/20 text-white placeholder-rose-200/50 focus:outline-none focus:ring-1 focus:ring-amber-300">
+                        <button onclick="handleQuickAiConsult()" id="quickAiBtn" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[10px] rounded-lg transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i> Konsultasi AI ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 2: POLITIC & POLICY TRACKER ================= -->
+        <section id="page-tracker" class="space-y-8 hidden animate-fadeIn">
+            <!-- Header Tracker & PDF Button -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-extrabold text-slate-900">Politic & Policy Tracker</h2>
+                    <p class="text-sm text-slate-500">Transparansi rekam jejak, visi misi, serta persentase realisasi program kerja eksekutif BEM UPI Kampus Cibiru secara objektif.</p>
+                </div>
+                <button onclick="exportBEMReport()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4.5 py-3 rounded-xl transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-sm"></i> Unduh Laporan Realisasi BEM (PDF)
+                </button>
+            </div>
+
+            <!-- Main Tracker Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Sidebar: Profile Card Pemimpin Mahasiswa -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+                        <div class="relative w-28 h-28 mx-auto mb-4">
+                            <div class="w-full h-full rounded-full bg-slate-100 overflow-hidden border-4 border-rose-100 shadow-md flex items-center justify-center">
+                                <i class="fa-solid fa-user-shield text-5xl text-rose-800"></i>
+                            </div>
+                            <span class="absolute bottom-1 right-2 bg-emerald-500 text-white w-6 h-6 rounded-full flex items-center justify-center border-2 border-white text-[10px]">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-base text-slate-900">Muhamad Ilham Assidik</h3>
+                        <p class="text-xs text-rose-800 font-bold">Ketua BEM (NIM. 2510793)</p>
+                        <p class="text-[11px] text-slate-500 mt-1">didampingi oleh</p>
+                        <h4 class="font-bold text-sm text-slate-800 mt-1">Adriel Ramadhan</h4>
+                        <p class="text-[10px] text-slate-500">Wakil Ketua BEM</p>
+                        
+                        <div class="my-4 py-1.5 px-3 bg-rose-50 rounded-lg text-[10px] text-rose-900 font-bold tracking-wider uppercase max-w-max mx-auto border border-rose-100">
+                            Pendidikan Multimedia
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-100 space-y-3 text-left">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Fakultas / Kampus:</span>
+                                <span class="font-bold text-slate-900">UPI Cibiru</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Jumlah Program Kerja:</span>
+                                <span class="font-bold text-slate-900">12 Utama</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Kepatuhan Transparansi:</span>
+                                <span class="font-bold text-emerald-600">Sangat Baik (A)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PKN Education Box -->
+                    <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5 space-y-3">
+                        <h4 class="font-bold text-sm text-blue-900"><i class="fa-solid fa-scale-balanced mr-1.5"></i> Esensi Demokrasi & Akuntabilitas</h4>
+                        <p class="text-xs text-blue-700 leading-relaxed">
+                            Berdasarkan prinsip dasar Pancasila, kekuasaan ada di tangan kedaulatan mahasiswa. Tracker ini dirancang sebagai bentuk <strong>Citizen Oversight</strong> di lingkungan UPI Kampus Cibiru untuk memastikan janji kampanye diimplementasikan secara terbuka.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Program Track & Tab Switcher -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div id="bemReportCardArea" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <!-- Tab Switcher -->
+                        <div class="flex border-b border-slate-100 mb-6" id="trackerTabSwitcher">
+                            <button onclick="switchTrackerTab('visimisi')" id="tab-visimisi" class="px-4 py-3 text-xs font-bold border-b-2 border-rose-800 text-rose-800 transition-all uppercase tracking-wider">
+                                Visi & Misi BEM
+                            </button>
+                            <button onclick="switchTrackerTab('proker')" id="tab-proker" class="px-4 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 transition-all uppercase tracking-wider">
+                                Realisasi Program Kerja
+                            </button>
+                        </div>
+
+                        <!-- Tab Content: Visi Misi -->
+                        <div id="content-visimisi" class="space-y-6">
+                            <div class="space-y-2">
+                                <h4 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Visi Kabinet</h4>
+                                <p class="text-sm text-slate-700 italic bg-slate-50 p-4 rounded-xl border-l-4 border-rose-800 leading-relaxed">
+                                    "Menciptakan ekosistem kemahasiswaan UPI Kampus Cibiru yang unggul, adaptif terhadap perkembangan multimedia, menjunjung tinggi nilai Pancasila, serta transparan dalam setiap penyusunan dan realisasi kebijakan."
+                                </p>
+                            </div>
+                            <div class="space-y-3">
+                                <h4 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Misi Utama</h4>
+                                <ul class="space-y-3 text-xs text-slate-600">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-rose-800 mt-0.5"></i>
+                                        <span>Mengintegrasikan platform digital multimedia dalam transparansi sirkulasi keuangan dan kegiatan BEM secara publik.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-rose-800 mt-0.5"></i>
+                                        <span>Menjamin keamanan serta kenyamanan belajar mahasiswa di UPI Cibiru terbebas dari kekerasan seksual serta perundungan.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-rose-800 mt-0.5"></i>
+                                        <span>Mendorong pengadaan sarana komputasi spesifikasi multimedia berkualitas tinggi untuk mendukung efisiensi akademik mahasiswa.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content: Realisasi Proker -->
+                        <div id="content-proker" class="space-y-6 hidden">
+                            <!-- Proker Item 1: High Completion (Hijau) -->
+                            <div class="space-y-2 border-b border-slate-100 pb-4">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-slate-900 text-sm">Advokasi Integrasi Lab Pendidikan Multimedia</span>
+                                    <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded text-[10px]">90% Selesai</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-full" style="width: 90%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500">Pembaruan spesifikasi komputer laborat untuk kebutuhan rendering video dan pemodelan 3D interaktif.</p>
+                            </div>
+
+                            <!-- Proker Item 2: Medium Completion (Kuning) -->
+                            <div class="space-y-2 border-b border-slate-100 pb-4">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-slate-900 text-sm">Penyaluran Aspirasi UKT Bersasaran UPI</span>
+                                    <span class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded text-[10px]">60% Berjalan</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-amber-500 h-full rounded-full" style="width: 60%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500">Proses banding penyesuaian nominal UKT bagi mahasiswa berlatar belakang ekonomi khusus agar tepat sasaran.</p>
+                            </div>
+
+                            <!-- Proker Item 3: Low Completion (Merah) -->
+                            <div class="space-y-2 pb-2">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-slate-900 text-sm">Festival Kreasi Digital & Kewirausahaan Kreatif</span>
+                                    <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[10px]">15% Tertunda</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-rose-500 h-full rounded-full" style="width: 15%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500">Mengalami kendala sinkronisasi jadwal dengan Kalender Akademik Universitas. Sedang dievaluasi tanggal pengganti.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Moderated Comment Section (Pancasila Ethics) -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-base text-slate-900">Diskusi Publik Bermartabat</h3>
+                                <p class="text-xs text-slate-500">Berdasarkan Sila ke-4 Pancasila: Sampaikan saran/kritik secara bijak, santun, dan bebas SARA.</p>
+                            </div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-100">
+                                <i class="fa-solid fa-shield-halved mr-1.5"></i> Moderasi AI Aktif
+                            </span>
+                        </div>
+
+                        <!-- Write Comment Form -->
+                        <form onsubmit="submitComment(event)" class="space-y-3">
+                            <textarea id="commentInput" rows="2" placeholder="Tuliskan masukan atau kritik Anda kepada BEM di sini..." class="w-full text-xs p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-800" required></textarea>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] text-slate-400"><i class="fa-solid fa-info-circle mr-1"></i> Komentar kasar disaring otomatis demi menjaga kesopanan akademis.</span>
+                                <button type="submit" class="bg-rose-800 hover:bg-rose-950 text-white font-bold text-xs px-4 py-2 rounded-lg transition-colors shadow-sm">
+                                    Kirim Pendapat
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Comment Feed List -->
+                        <div class="space-y-4 pt-4 border-t border-slate-100 max-h-[300px] overflow-y-auto pr-2" id="commentList">
+                            <!-- Comment 1 -->
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs space-y-1.5">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-slate-900">Farhan (Multimedia 24)</span>
+                                    <span class="text-[10px] text-slate-400">2 jam yang lalu</span>
+                                </div>
+                                <p class="text-slate-600 leading-relaxed">Apresiasi tinggi kepada Muhamad Ilham dan Adriel atas kesepakatan peningkatan bandwidth lab kom multimedia kemarin. Sangat membantu pengerjaan projek video editing kami!</p>
+                                <div class="flex items-center gap-2 pt-1 text-[10px] text-slate-400">
+                                    <span class="bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded font-semibold text-[9px]"><i class="fa-solid fa-check mr-0.5"></i> Lolos Moderasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 3: TOWN HALL DIGITAL ================= -->
+        <section id="page-townhall" class="space-y-8 hidden animate-fadeIn">
+            <!-- Header & Action Buttons -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-extrabold text-slate-900">Town Hall Digital UPI Cibiru</h2>
+                    <p class="text-sm text-slate-500">Wadah demokrasi deliberatif bagi seluruh mahasiswa untuk mengajukan aspirasi, petisi bersama, dan mengawal isu kesejahteraan kampus.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportAspirasiPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-3 rounded-xl transition-all shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-file-export"></i> Ekspor Aspirasi (PDF)
+                    </button>
+                    <button onclick="showModal('petitionModal')" class="bg-rose-800 hover:bg-rose-900 text-white font-bold text-xs px-4.5 py-3 rounded-xl transition-all shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Buat Aspirasi Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Filtering & Search Tools -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between items-center">
+                <!-- Tag Category filter -->
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="filterPetitions('all')" class="category-btn px-3.5 py-1.5 bg-rose-800 text-white text-xs font-semibold rounded-lg transition-colors">Semua</button>
+                    <button onclick="filterPetitions('Fasilitas')" class="category-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">Fasilitas Kampus</button>
+                    <button onclick="filterPetitions('Keuangan')" class="category-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">Transparansi Dana</button>
+                    <button onclick="filterPetitions('Keamanan')" class="category-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">Kekerasan Seksual & Keamanan</button>
+                </div>
+                <!-- Mini Search bar -->
+                <div class="relative w-full sm:w-64">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="fa-solid fa-search text-slate-400 text-xs"></i>
+                    </span>
+                    <input type="text" onkeyup="searchPetition(this)" placeholder="Cari petisi/aspirasi..." class="w-full text-xs p-2 pl-9 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800">
+                </div>
+            </div>
+
+            <!-- Petitions and Complaint List -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main list (2 cols) - Wrapped in printable container -->
+                <div class="lg:col-span-2 space-y-6 animate-fadeIn" id="printableAspirasiSection">
+                    <div id="petitionContainer" class="space-y-6">
+                        <!-- Petition Item 1 -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex gap-6 hover:shadow-md transition-shadow petition-card" data-category="Fasilitas">
+                            <!-- Upvote/Downvote Button Section -->
+                            <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-50 rounded-xl h-max">
+                                <button onclick="vote(this, 'up')" class="text-slate-400 hover:text-rose-800 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-up text-xl"></i>
+                                </button>
+                                <span class="font-bold text-sm text-slate-800 vote-count">185</span>
+                                <button onclick="vote(this, 'down')" class="text-slate-400 hover:text-blue-600 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-down text-xl"></i>
+                                </button>
+                            </div>
+
+                            <!-- Content detail -->
+                            <div class="space-y-3 flex-grow">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded text-[10px]">Fasilitas Kampus</span>
+                                    <span class="text-xs text-slate-400">Oleh: Rangga • Pendidikan Multimedia • 1 hari yang lalu</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 hover:text-rose-800 cursor-pointer">Modernisasi Ruang Laboratorium Render & Studio Rekaman Suara UPI Cibiru</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Untuk meningkatkan standar kompetensi lulusan multimedia, sarana audio-visual dan studio rekam suara di ruang praktikum gedung utama memerlukan pembaharuan kedap suara dan penambahan mikrofon condenser profesional.
+                                </p>
+                                
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <span class="text-slate-500 font-semibold"><i class="fa-solid fa-user-check mr-1.5"></i> Dibutuhkan: 250 pendukung</span>
+                                    <!-- Status badge -->
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">
+                                        <span class="w-1.5 h-1.5 mr-1.5 bg-amber-500 rounded-full"></span> Sedang Ditinjau BEM
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Petition Item 2 (New) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex gap-6 hover:shadow-md transition-shadow petition-card" data-category="Keuangan">
+                            <!-- Upvote/Downvote Button Section -->
+                            <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-50 rounded-xl h-max">
+                                <button onclick="vote(this, 'up')" class="text-slate-400 hover:text-rose-800 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-up text-xl"></i>
+                                </button>
+                                <span class="font-bold text-sm text-slate-800 vote-count">142</span>
+                                <button onclick="vote(this, 'down')" class="text-slate-400 hover:text-blue-600 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-down text-xl"></i>
+                                </button>
+                            </div>
+
+                            <!-- Content detail -->
+                            <div class="space-y-3 flex-grow">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded text-[10px]">Transparansi Dana</span>
+                                    <span class="text-xs text-slate-400">Oleh: Daffa • Pendidikan Multimedia • 3 hari yang lalu</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 hover:text-rose-800 cursor-pointer">Transparansi Pengadaan Lisensi Software Desain & Pengembangan Industri</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Kami mengusulkan transparansi rincian pengeluaran dana untuk lisensi software multimedia berbayar (seperti Adobe CC, Autodesk) yang dianggarkan oleh program studi. Mahasiswa berhak mengetahui alokasi dana agar pemanfaatan fasilitas di laboratorium komputer maksimal.
+                                </p>
+                                
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <span class="text-slate-500 font-semibold"><i class="fa-solid fa-user-check mr-1.5"></i> Dibutuhkan: 150 pendukung</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                        <span class="w-1.5 h-1.5 mr-1.5 bg-slate-400 rounded-full"></span> Belum Ditanggapi
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Petition Item 3 (New) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex gap-6 hover:shadow-md transition-shadow petition-card" data-category="Keamanan">
+                            <!-- Upvote/Downvote Button Section -->
+                            <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-50 rounded-xl h-max">
+                                <button onclick="vote(this, 'up')" class="text-slate-400 hover:text-rose-800 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-up text-xl"></i>
+                                </button>
+                                <span class="font-bold text-sm text-slate-800 vote-count">210</span>
+                                <button onclick="vote(this, 'down')" class="text-slate-400 hover:text-blue-600 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-down text-xl"></i>
+                                </button>
+                            </div>
+
+                            <!-- Content detail -->
+                            <div class="space-y-3 flex-grow">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded text-[10px]">Kekerasan Seksual & Keamanan</span>
+                                    <span class="text-xs text-slate-400">Oleh: Sarah • PGPAUD • 4 hari yang lalu</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 hover:text-rose-800 cursor-pointer">Penyediaan Layanan Pendampingan Psikologis Terintegrasi (Mental Health Center)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Menindaklanjuti maraknya kasus stres akademik di kalangan mahasiswa tingkat akhir, kami menuntut pendirian pusat bimbingan konseling dan kesehatan mental yang bersifat rahasia, profesional, dan gratis di bawah pengawasan langsung Biro Kemahasiswaan Kampus Cibiru.
+                                </p>
+                                
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <span class="text-emerald-600 font-bold"><i class="fa-solid fa-check-double mr-1.5"></i> Terpenuhi (Ditindaklanjuti)</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                        <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full"></span> Disetujui Rektorat
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Petition Item 4 (New) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex gap-6 hover:shadow-md transition-shadow petition-card" data-category="Fasilitas">
+                            <!-- Upvote/Downvote Button Section -->
+                            <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-50 rounded-xl h-max">
+                                <button onclick="vote(this, 'up')" class="text-slate-400 hover:text-rose-800 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-up text-xl"></i>
+                                </button>
+                                <span class="font-bold text-sm text-slate-800 vote-count">98</span>
+                                <button onclick="vote(this, 'down')" class="text-slate-400 hover:text-blue-600 transition-colors">
+                                    <i class="fa-solid fa-circle-chevron-down text-xl"></i>
+                                </button>
+                            </div>
+
+                            <!-- Content detail -->
+                            <div class="space-y-3 flex-grow">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded text-[10px]">Fasilitas Kampus</span>
+                                    <span class="text-xs text-slate-400">Oleh: Budi • PGSD • 6 hari yang lalu</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 hover:text-rose-800 cursor-pointer">Penyediaan Ruang Kreatif Bersama (Co-Working Space) Terbuka 24 Jam</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Mahasiswa sering kali membutuhkan tempat untuk berkolaborasi dan mengerjakan proyek kelompok di luar jam perkuliahan reguler. Kami mendesak penyediaan area terbuka di pendopo kampus yang dilengkapi meja, stopkontak, dan Wi-Fi berkecepatan tinggi tanpa batasan jam malam.
+                                </p>
+                                
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <span class="text-slate-500 font-semibold"><i class="fa-solid fa-user-check mr-1.5"></i> Dibutuhkan: 150 pendukung</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">
+                                        <span class="w-1.5 h-1.5 mr-1.5 bg-amber-500 rounded-full"></span> Sedang Ditinjau BEM
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right info sidebar (1 col) -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base text-slate-900"><i class="fa-solid fa-circle-info text-rose-800 mr-2"></i>Aturan Pengajuan Aspirasi</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Setiap aspirasi atau petisi bersama yang diajukan wajib mematuhi etika berpendapat akademik:
+                        </p>
+                        <ul class="space-y-3 text-xs text-slate-600">
+                            <li class="flex items-start gap-2">
+                                <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[10px] flex-shrink-0">1</span>
+                                <span>Menyertakan fakta logis dan argumentatif, bukan fitnah personal yang mencemarkan nama baik orang lain.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[10px] flex-shrink-0">2</span>
+                                <span>Menghormati hak-hak privasi sesama mahasiswa, dosen, serta staf UPI Kampus Cibiru.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Civic Edu Banner: Kedaulatan Rakyat -->
+                    <div class="bg-rose-950 text-rose-50 p-6 rounded-2xl shadow-inner space-y-3">
+                        <span class="inline-block bg-rose-800 text-rose-200 text-[10px] font-bold tracking-wider px-2 py-0.5 rounded">CONSTITUSI KAMPUS</span>
+                        <h4 class="font-bold text-sm text-white">Prinsip Hak Berserikat & Berkumpul</h4>
+                        <p class="text-xs text-rose-300 leading-relaxed">
+                            Berdasarkan ketetapan UUD Negara Republik Indonesia Tahun 1945 Pasal 28, kebebasan menyampaikan pendapat secara tertulis merupakan hak warga negara. Town Hall Digital ini memfasilitasi kebebasan berpendapat mahasiswa secara sehat dan konstruktif.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 4: KUIS INTERAKTIF PKN ================= -->
+        <section id="page-kuis" class="space-y-8 hidden animate-fadeIn">
+            <!-- Header Kuis -->
+            <div class="space-y-2">
+                <h2 class="text-2xl font-extrabold text-slate-900">Kuis Kewarganegaraan & Demokrasi Kampus</h2>
+                <p class="text-sm text-slate-500">Uji pemahaman Anda tentang hak asasi, keadilan sosial, dan tata cara bermusyawarah yang benar sesuai Pancasila.</p>
+            </div>
+
+            <!-- Quiz Layout Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Main Panel: Quiz Arena -->
+                <div class="lg:col-span-2 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6" id="quizArenaContainer">
+                    
+                    <!-- Quiz Start Screen -->
+                    <div id="quiz-start-screen" class="text-center py-10 space-y-6">
+                        <div class="w-20 h-20 bg-rose-50 text-rose-800 rounded-full flex items-center justify-center mx-auto text-3xl shadow-md border border-rose-100">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div class="space-y-2 max-w-md mx-auto">
+                            <h3 class="font-extrabold text-xl text-slate-900">Uji Wawasan Civic-mu</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Kuis ini terdiri dari 5 soal pilihan ganda interaktif untuk melatih kesadaran politik luhur dan jiwa bela negara mahasiswa.</p>
+                        </div>
+                        <button onclick="startQuiz()" class="bg-rose-800 hover:bg-rose-950 text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md">
+                            Mulai Kuis Sekarang
+                        </button>
+                    </div>
+
+                    <!-- Quiz Active Question Screen (Hidden by default) -->
+                    <div id="quiz-active-screen" class="space-y-6 hidden animate-fadeIn">
+                        <!-- Progress Indicator -->
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-rose-800 uppercase tracking-wider">Pertanyaan <span id="currentQuestionNum">1</span> dari 5</span>
+                            <span class="text-slate-500 font-semibold" id="quizTimer">Waktu: Tidak Dibatasi</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-rose-800 h-full transition-all duration-300" id="quizProgressBar" style="width: 20%"></div>
+                        </div>
+
+                        <!-- Question text -->
+                        <h3 class="font-extrabold text-base sm:text-lg text-slate-900 leading-relaxed" id="questionText">Pertanyaan disini?</h3>
+
+                        <!-- Option Buttons -->
+                        <div class="space-y-3" id="quizOptionsContainer">
+                            <!-- Dynamic options -->
+                        </div>
+
+                        <!-- Submit/Next Button -->
+                        <div class="flex justify-end pt-4">
+                            <button onclick="nextQuizQuestion()" id="quizNextBtn" class="bg-slate-400 text-white font-bold text-xs px-5 py-2.5 rounded-lg cursor-not-allowed" disabled>
+                                Lanjut <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Result Screen (Hidden by default) -->
+                    <div id="quiz-result-screen" class="text-center py-8 space-y-6 hidden animate-fadeIn">
+                        <div class="w-24 h-24 bg-rose-50 text-rose-800 rounded-full flex items-center justify-center mx-auto text-4xl shadow-md border border-rose-100" id="resultIcon">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="font-extrabold text-xl text-slate-900" id="resultTitle">Hasil Luar Biasa!</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed" id="resultSubtitle">Skor Anda berhasil dihitung.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl max-w-xs mx-auto">
+                            <span class="text-slate-500 text-xs block font-semibold uppercase tracking-wider">Skor Wawasan Civic</span>
+                            <span class="text-4xl font-extrabold text-rose-900 block mt-1" id="finalQuizScore">0/100</span>
+                        </div>
+                        <div class="pt-4 flex justify-center gap-3">
+                            <button onclick="restartQuiz()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-lg transition-colors">
+                                <i class="fa-solid fa-rotate-left mr-1.5"></i> Ulangi Kuis
+                            </button>
+                            <button onclick="switchTab('dashboard')" class="bg-rose-800 hover:bg-rose-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors">
+                                Kembali ke Dashboard
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Information Panel -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-base text-slate-900"><i class="fa-solid fa-book-open text-rose-800 mr-1.5"></i> Mengapa Kuis PKn?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Pendidikan Kewarganegaraan memiliki tanggung jawab membentuk karakter <em>good citizenship</em> (warga negara yang baik). Karakter ini ditunjukkan dengan pemahaman yang matang terhadap nilai toleransi, demokrasi, dan konstitusi.
+                        </p>
+                        <div class="border-t border-slate-100 pt-4 text-xs space-y-2.5 text-slate-600">
+                            <div class="flex gap-2 items-start">
+                                <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+                                <span>Kuis dikaji khusus oleh tim **PKN UPI** berdasarkan materi kewarganegaraan perguruan tinggi.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FLOATING CHATBOT MODAL / INTERACTIVE AI ADVISOR -->
+    <div id="aiAdvisorPanel" class="fixed bottom-20 right-5 z-40 max-w-sm w-full bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col hidden animate-fadeIn">
+        <div class="bg-gradient-to-r from-rose-900 to-rose-950 p-4 rounded-t-2xl flex justify-between items-center text-white">
+            <div class="flex items-center gap-2">
+                <div class="bg-white/20 p-1.5 rounded-lg text-amber-300 text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div>
+                    <h3 class="font-bold text-xs">Konsultan Pancasila AI ✨</h3>
+                    <p class="text-[9px] text-rose-200">Asisten Konstitusi & Etika Demokrasi</p>
+                </div>
+            </div>
+            <button onclick="toggleAiAdvisor()" class="text-white/80 hover:text-white transition-colors"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="aiChatMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs bg-slate-50">
+            <div class="bg-white border border-slate-100 p-2.5 rounded-xl max-w-[85%]">
+                Halo! Saya ✨ **Konsultan Pancasila AI**. Saya siap membantu menjawab pertanyaan seputar moral kewarganegaraan, UUD 1945, atau menengahi isu kemahasiswaan berlandaskan falsafah gotong royong. Ada yang bisa saya bantu?
+            </div>
+        </div>
+        <div class="p-3 border-t border-slate-100 bg-white rounded-b-2xl flex gap-2">
+            <input type="text" id="aiChatQuery" onkeydown="if(event.key==='Enter') sendAiMessage()" placeholder="Tanyakan isu kewarganegaraan..." class="flex-grow text-xs p-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-800">
+            <button onclick="sendAiMessage()" id="aiSendBtn" class="bg-rose-900 text-white px-3.5 py-2.5 rounded-xl hover:bg-rose-950 transition-colors"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- FLOATING TRIGGER CHAT BUTTON -->
+    <button onclick="toggleAiAdvisor()" class="fixed bottom-5 right-5 z-40 bg-rose-900 text-white p-4 rounded-full shadow-2xl hover:bg-rose-950 hover:scale-105 transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-wand-magic-sparkles text-lg text-amber-300"></i>
+        <span class="hidden md:inline text-xs font-bold">Konsultasi AI ✨</span>
+    </button>
+
+    <!-- FOOTER INFO -->
+    <footer class="bg-rose-950 text-white border-t border-rose-900 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-3 text-xs text-rose-200">
+                <span class="font-semibold">Sinergi Inisiator:</span>
+                <span class="bg-rose-900/60 px-2.5 py-1 rounded-md border border-rose-800 font-bold">Pendidikan Kaum Tertindas</span>
+                <span class="bg-rose-900/60 px-2.5 py-1 rounded-md border border-rose-800 font-bold">Suara Kita</span>
+                <span class="bg-rose-900/60 px-2.5 py-1 rounded-md border border-rose-800 font-bold">Citizenship UPI Cibiru</span>
+            </div>
+            <div class="border-t border-rose-900/50 pt-4 text-center space-y-1">
+                <p class="text-xs text-rose-200/70">
+                    &copy; 2026 Civic Campus Hub. Seluruh Hak Cipta Dilindungi.
+                </p>
+                <p class="text-[10px] text-rose-300/50">
+                    Sistem Dikembangkan Khusus Untuk Media Pembelajaran Praktis Pendidikan Kewarganegaraan, Program Studi Pendidikan Multimedia, Universitas Pendidikan Indonesia, Kampus Daerah Cibiru.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ==================== MODALS INTERACTION (UI HELPER) ==================== -->
+
+    <!-- Modal 1: Edit Profile (Open Access - Tanpa Login) -->
+    <div id="editProfileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl animate-fadeIn">
+            <div class="flex justify-between items-start">
+                <h3 class="font-bold text-lg text-slate-900">⚙️ Edit Profil Mahasiswa</h3>
+                <button onclick="closeModal('editProfileModal')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Profile Pic Selector & Upload -->
+                <div class="flex flex-col items-center justify-center gap-2">
+                    <div class="relative w-24 h-24">
+                        <img id="modalProfileImgPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Preview Avatar" class="w-full h-full rounded-full object-cover border-4 border-rose-100 shadow-md">
+                        <label for="profileImgInput" class="absolute bottom-0 right-0 bg-rose-800 text-white p-2 rounded-full cursor-pointer hover:bg-rose-950 transition-colors shadow">
+                            <i class="fa-solid fa-camera text-xs"></i>
+                        </label>
+                        <input type="file" id="profileImgInput" accept="image/*" class="hidden" onchange="handleImageUpload(this)">
+                    </div>
+                    <span class="text-[10px] text-slate-500 font-semibold">Format JPG/PNG, ukuran maks. 2MB</span>
+                </div>
+
+                <!-- Input Fields -->
+                <div class="space-y-3.5 text-xs">
+                    <div class="space-y-1">
+                        <label class="font-bold text-slate-700">Nama Mahasiswa</label>
+                        <input type="text" id="profileNameInput" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800" placeholder="Masukkan nama...">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="font-bold text-slate-700">NIM</label>
+                            <input type="text" id="profileNIMInput" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800" placeholder="Masukkan NIM...">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="font-bold text-slate-700">Program Studi</label>
+                            <input type="text" id="profileProdiInput" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800" placeholder="Masukkan Prodi...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Modal buttons -->
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('editProfileModal')" class="px-4 py-2 text-xs border border-slate-200 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-all">Batal</button>
+                <button onclick="saveUserProfile()" class="px-5 py-2 text-xs bg-rose-800 text-white font-bold rounded-lg hover:bg-rose-950 transition-all shadow-sm">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Panduan Memilih -->
+    <div id="infoPemiraModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl animate-fadeIn">
+            <div class="flex justify-between items-start">
+                <h3 class="font-bold text-lg text-slate-900">🗳️ Panduan Menjadi Pemilih Cerdas</h3>
+                <button onclick="closeModal('infoPemiraModal')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+                <p>Bagaimana menjadi pemilih yang bijak di lingkungan UPI Cibiru?</p>
+                <ol class="list-decimal pl-4 space-y-2">
+                    <li><strong>Analisis Program Kerja:</strong> Gunakan tab <strong>Policy Tracker</strong> untuk menilai rasionalitas pencapaian program kerja ketua BEM.</li>
+                    <li><strong>Hindari Polarisasi Negatif:</strong> Pilih pemimpin berdasarkan kontribusi nyata dan keahlian kepemimpinan mereka, bukan berdasarkan kubu kelompok semata.</li>
+                    <li><strong>Partisipasi Suara Aktif:</strong> Berikan hak suara Anda secara rahasia dan jujur, serta gunakan Town Hall Digital untuk terus mengawal kebijakan secara terbuka pasca pemilu selesai.</li>
+                </ol>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeModal('infoPemiraModal')" class="bg-rose-800 text-white font-semibold px-4 py-2 rounded-lg text-xs hover:bg-rose-900 transition-colors">Saya Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Buat Petisi Baru (dengan ✨ AI Enhancer) -->
+    <div id="petitionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl animate-fadeIn">
+            <div class="flex justify-between items-start">
+                <h3 class="font-bold text-lg text-slate-900">✍️ Ajukan Aspirasi / Petisi Baru</h3>
+                <button onclick="closeModal('petitionModal')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            <form onsubmit="submitNewPetition(event)" class="space-y-4 text-xs">
+                <div class="space-y-1.5">
+                    <label class="font-semibold text-slate-700">Nama Lengkap (Sesuai SSO Kampus)</label>
+                    <input type="text" id="formProfileName" disabled class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-500 font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="font-semibold text-slate-700">Program Studi</label>
+                        <input type="text" id="formProfileProdi" disabled class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-500 font-bold">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="font-semibold text-slate-700">Kategori Isu</label>
+                        <select id="newPetCategory" class="w-full p-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800 font-medium" required>
+                            <option value="Fasilitas">Fasilitas Kampus</option>
+                            <option value="Keuangan">Transparansi Dana</option>
+                            <option value="Keamanan">Kekerasan Seksual & Keamanan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">Judul Aspirasi / Petisi</label>
+                        <!-- ✨ AI Button to polish the draft -->
+                        <button type="button" onclick="enhanceDraftWithAi()" id="aiEnhanceBtn" class="bg-rose-900 text-white hover:bg-rose-950 font-bold px-2.5 py-1 rounded-lg text-[9px] flex items-center gap-1 shadow-sm transition-colors">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Poles dengan AI ✨
+                        </button>
+                    </div>
+                    <input type="text" id="newPetTitle" placeholder="Misal: Pemerataan Koneksi Wi-Fi di Area Kantin dan Pendopo" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800" required>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="font-semibold text-slate-700">Deskripsi Lengkap & Dasar Masalah</label>
+                    <textarea id="newPetDesc" rows="4" placeholder="Jelaskan secara runtut bukti-bukti lapangan, dampak bagi mahasiswa, serta usulan solusi praktis yang rasional..." class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-800" required></textarea>
+                </div>
+
+                <div class="p-3 bg-rose-50 border border-rose-100 text-rose-900 rounded-lg text-[10px] leading-relaxed">
+                    <strong>Pernyataan Akuntabilitas:</strong> Dengan mengeklik "Kirim Aspirasi", saya menyatakan bahwa aspirasi ini dibuat sejujur-jujurnya tanpa unsur ujaran kebencian, hoax, atau fitnah demi kebaikan bersama UPI Kampus Cibiru.
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('petitionModal')" class="px-4 py-2 border border-slate-200 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-colors">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-rose-800 text-white font-semibold rounded-lg hover:bg-rose-950 transition-colors shadow-sm">Kirim Aspirasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== JAVASCRIPT & LOGIC APPLICATION ==================== -->
+    <script>
+        // GLOBAL STATE PROFILE (Default SSO values)
+        let userProfile = {
+            name: "Adi Darmawan",
+            nim: "2401082001",
+            prodi: "Pendidikan Multimedia",
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+        };
+
+        // Initialize state value bindings to elements
+        document.getElementById('navProfileName').textContent = userProfile.name;
+        document.getElementById('navProfileNIM').textContent = `NIM. ${userProfile.nim}`;
+        document.getElementById('navAvatarImg').src = userProfile.avatar;
+        document.getElementById('modalProfileImgPreview').src = userProfile.avatar;
+
+        document.getElementById('profileNameInput').value = userProfile.name;
+        document.getElementById('profileNIMInput').value = userProfile.nim;
+        document.getElementById('profileProdiInput').value = userProfile.prodi;
+
+        // Custom Toast Notification System
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 p-3.5 rounded-xl border text-xs font-semibold shadow-lg transition-all duration-300 transform translate-y-2 opacity-0 animate-fadeIn ${
+                type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+            }`;
+            
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>' : '<i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>';
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 10);
+
+            // Remove toast after 3.5 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==================== ✨ GEMINI API LLM INTEGRATION ====================
+        // Core calling function with exponential backoff retry mechanism (5 retries)
+        async function callGemini(userQuery, systemPrompt = "") {
+            const apiKey = ""; // Preview environment sets this up at runtime.
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }]
+            };
+            if (systemPrompt) {
+                payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+            }
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, sistem tidak menghasilkan respon dari AI.";
+                    }
+                } catch (error) {
+                    // Fail silently, loop back to retry with backoff delay
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            throw new Error("Gagal terhubung dengan asisten AI setelah 5 kali percobaan.");
+        }
+
+        // 1. ✨ AI Draft Polisher / Enhancer
+        async function enhanceDraftWithAi() {
+            const titleInput = document.getElementById('newPetTitle');
+            const descInput = document.getElementById('newPetDesc');
+            const categorySelect = document.getElementById('newPetCategory');
+            const aiButton = document.getElementById('aiEnhanceBtn');
+
+            const currentTitle = titleInput.value.trim();
+            const currentDesc = descInput.value.trim();
+
+            if (!currentTitle || !currentDesc) {
+                showNotification("Silakan isi draf Judul dan Deskripsi terlebih dahulu sebelum memoles dengan AI!", "error");
+                return;
+            }
+
+            // Show loading state
+            const originalBtnHtml = aiButton.innerHTML;
+            aiButton.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Memoles draf...`;
+            aiButton.disabled = true;
+
+            const systemPrompt = "Anda adalah Asisten Kebijakan & Komunikasi Publik Kemahasiswaan di Universitas Pendidikan Indonesia (UPI) Kampus Cibiru. Tugas Anda adalah memoles draf aspirasi/petisi mahasiswa agar terdengar sangat akademis, konstruktif, sopan, berlandaskan etika Pancasila, dan menyertakan rujukan logis (seperti UUD 1945, nilai keadilan, atau statuta kampus). Format output Anda HARUS berupa format JSON sederhana yang ramah dibaca mesin: {\"judul\": \"Judul baru yang dipoles\", \"deskripsi\": \"Deskripsi baru yang dipoles secara runtut\"}. Jangan keluarkan teks lain selain objek JSON tersebut.";
+            const userPrompt = `Kategori Isu: ${categorySelect.value}\nJudul Kasar: ${currentTitle}\nDeskripsi Kasar: ${currentDesc}`;
+
+            try {
+                const responseText = await callGemini(userPrompt, systemPrompt);
+                
+                // Parsing response JSON (filtering potential markdown wrapper blocks first)
+                let cleanJsonStr = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+                const result = JSON.parse(cleanJsonStr);
+
+                if (result.judul && result.deskripsi) {
+                    titleInput.value = result.judul;
+                    descInput.value = result.deskripsi;
+                    showNotification("Draf Anda berhasil dipoles secara akademis & luhur oleh AI! ✨", "success");
+                } else {
+                    throw new Error("Format JSON tidak sesuai.");
+                }
+            } catch (error) {
+                console.error(error);
+                showNotification("Gagal memoles draf dengan AI. Pastikan format draf Anda rasional.", "error");
+            } finally {
+                aiButton.innerHTML = originalBtnHtml;
+                aiButton.disabled = false;
+            }
+        }
+
+        // 2. ✨ Interactive AI Pancasila Advisor Panel & Bubble Toggler
+        function toggleAiAdvisor() {
+            const panel = document.getElementById('aiAdvisorPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        // Sending messaging to Floating Chatbot
+        async function sendAiMessage() {
+            const chatInput = document.getElementById('aiChatQuery');
+            const messageText = chatInput.value.trim();
+            if (!messageText) return;
+
+            const chatMessagesContainer = document.getElementById('aiChatMessages');
+            
+            // Add user message
+            const userBubble = document.createElement('div');
+            userBubble.className = "bg-rose-900 text-white p-2.5 rounded-xl max-w-[85%] self-end ml-auto text-right animate-fadeIn";
+            userBubble.innerHTML = escapeHTML(messageText);
+            chatMessagesContainer.appendChild(userBubble);
+            chatInput.value = "";
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+            // Add loading AI indicator
+            const aiLoadingBubble = document.createElement('div');
+            aiLoadingBubble.className = "bg-white border border-slate-100 p-2.5 rounded-xl max-w-[85%] flex items-center gap-2 text-slate-400 animate-fadeIn";
+            aiLoadingBubble.id = "aiLoadingMsg";
+            aiLoadingBubble.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-rose-900"></i> ✨ AI sedang merenungkan nilai Pancasila...`;
+            chatMessagesContainer.appendChild(aiLoadingBubble);
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+            // Prepare prompt and call Gemini
+            const systemPrompt = "Anda adalah Konsultan Pancasila & Etika Demokrasi UPI Kampus Cibiru. Jawablah pertanyaan mahasiswa seputar moral kewarganegaraan, UUD 1945, dinamika kelembagaan ormawa, atau kritik kebijakan dengan sopan, akademis, menjunjung tinggi nilai persatuan, musyawarah, keadilan sosial, dan Pancasila. Jawablah dalam bahasa Indonesia dengan ramah, lugas, dan inspiratif.";
+            
+            try {
+                const response = await callGemini(messageText, systemPrompt);
+                
+                // Remove loading and append answer
+                document.getElementById('aiLoadingMsg').remove();
+                const aiBubble = document.createElement('div');
+                aiBubble.className = "bg-white border border-slate-100 p-2.5 rounded-xl max-w-[85%] animate-fadeIn leading-relaxed";
+                aiBubble.innerHTML = `<strong>✨ Konsultan AI:</strong><br>${escapeHTML(response).replace(/\n/g, '<br>')}`;
+                chatMessagesContainer.appendChild(aiBubble);
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+            } catch (error) {
+                document.getElementById('aiLoadingMsg').remove();
+                showNotification("Gagal memanggil asisten AI. Hubungan internet bermasalah.", "error");
+            }
+        }
+
+        // 3. ✨ Quick Dashboard AI Consultation
+        async function handleQuickAiConsult() {
+            const inputField = document.getElementById('quickAiInput');
+            const query = inputField.value.trim();
+
+            if (!query) {
+                showNotification("Tuliskan pertanyaan Pancasila/Civic Anda terlebih dahulu!", "error");
+                return;
+            }
+
+            // Redirect user query directly to the Floating Chatbot for immersive chat experience
+            const panel = document.getElementById('aiAdvisorPanel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+            }
+
+            document.getElementById('aiChatQuery').value = query;
+            inputField.value = "";
+            sendAiMessage();
+        }
+
+        // Handle Image Upload and convert to Base64
+        function handleImageUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showNotification("Gagal: Ukuran gambar melebihi batas maksimal 2MB!", "error");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('modalProfileImgPreview').src = e.target.result;
+                    showNotification("Berhasil memproses foto profil!", "success");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Save User Profile to State and update DOM
+        function saveUserProfile() {
+            const newName = document.getElementById('profileNameInput').value.trim();
+            const newNIM = document.getElementById('profileNIMInput').value.trim();
+            const newProdi = document.getElementById('profileProdiInput').value.trim();
+            const newImg = document.getElementById('modalProfileImgPreview').src;
+
+            if (!newName || !newNIM || !newProdi) {
+                showNotification("Seluruh bidang profil wajib diisi!", "error");
+                return;
+            }
+
+            userProfile.name = newName;
+            userProfile.nim = newNIM;
+            userProfile.prodi = newProdi;
+            userProfile.avatar = newImg;
+
+            // Sync with navbar
+            document.getElementById('navProfileName').textContent = userProfile.name;
+            document.getElementById('navProfileNIM').textContent = `NIM. ${userProfile.nim}`;
+            document.getElementById('navAvatarImg').src = userProfile.avatar;
+
+            closeModal('editProfileModal');
+            showNotification("Profil berhasil diperbarui secara lokal!", "success");
+        }
+
+        // Sync inputs when opening Petition Modal
+        function syncPetitionModalData() {
+            document.getElementById('formProfileName').value = userProfile.name;
+            document.getElementById('formProfileProdi').value = userProfile.prodi;
+        }
+
+        // Tab switching routing logic
+        function switchTab(targetTab) {
+            // Hide all pages
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-tracker').classList.add('hidden');
+            document.getElementById('page-townhall').classList.add('hidden');
+            document.getElementById('page-kuis').classList.add('hidden');
+
+            // Show target page
+            document.getElementById(`page-${targetTab}`).classList.remove('hidden');
+
+            // Reset navigation active state for desktop
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('text-rose-900', 'bg-rose-50');
+                btn.classList.add('text-slate-600', 'hover:text-rose-900', 'hover:bg-slate-50');
+            });
+
+            // Set active desktop state
+            const activeBtn = document.getElementById(`nav-${targetTab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:text-rose-900', 'hover:bg-slate-50');
+                activeBtn.classList.add('text-rose-900', 'bg-rose-50');
+            }
+
+            // Mobile Navigation state
+            const mobButtons = ['dashboard', 'tracker', 'townhall', 'kuis'];
+            mobButtons.forEach(m => {
+                const mobBtn = document.getElementById(`mob-nav-${m}`);
+                if (mobBtn) {
+                    if (m === targetTab) {
+                        mobBtn.classList.remove('text-slate-500');
+                        mobBtn.classList.add('text-rose-900');
+                        mobBtn.querySelector('span').classList.add('font-bold');
+                    } else {
+                        mobBtn.classList.remove('text-rose-900');
+                        mobBtn.classList.add('text-slate-500');
+                        mobBtn.querySelector('span').classList.remove('font-bold');
+                    }
+                }
+            });
+        }
+
+        // Page 2: Tab Visimisi vs Proker
+        function switchTrackerTab(targetSubTab) {
+            document.getElementById('content-visimisi').classList.add('hidden');
+            document.getElementById('content-proker').classList.add('hidden');
+
+            document.getElementById('tab-visimisi').classList.replace('border-rose-800', 'border-transparent');
+            document.getElementById('tab-visimisi').classList.replace('text-rose-800', 'text-slate-500');
+            document.getElementById('tab-proker').classList.replace('border-rose-800', 'border-transparent');
+            document.getElementById('tab-proker').classList.replace('text-rose-800', 'text-slate-500');
+
+            document.getElementById(`content-${targetSubTab}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${targetSubTab}`);
+            activeTab.classList.replace('border-transparent', 'border-rose-800');
+            activeTab.classList.replace('text-slate-500', 'text-rose-800');
+        }
+
+        // Modals Management
+        function showModal(modalId) {
+            if (modalId === 'petitionModal') {
+                syncPetitionModalData();
+            }
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Page 2: Submit comment simulation with custom User Profile state
+        function submitComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Moderation check
+            const inappropriateWords = ["bodoh", "tolol", "anjing", "goblok", "babi", "bangsat", "tolitoli"];
+            let containsInappropriate = false;
+
+            inappropriateWords.forEach(word => {
+                if (text.toLowerCase().includes(word)) {
+                    containsInappropriate = true;
+                }
+            });
+
+            const commentList = document.getElementById('commentList');
+            const newComment = document.createElement('div');
+
+            if (containsInappropriate) {
+                newComment.className = "bg-rose-50 p-3 rounded-xl border border-rose-100 text-xs space-y-1.5 opacity-80 animate-fadeIn";
+                newComment.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <img src="${userProfile.avatar}" alt="user" class="w-6 h-6 rounded-full object-cover">
+                        <div class="flex-grow flex justify-between items-center">
+                            <span class="font-bold text-slate-900">${userProfile.name} (SSO Terverifikasi)</span>
+                            <span class="text-[10px] text-slate-400">Baru saja</span>
+                        </div>
+                    </div>
+                    <p class="text-rose-800 italic font-medium"><i class="fa-solid fa-circle-exclamation mr-1"></i> [Kritik Ditangguhkan] Pendapat Anda dideteksi mengandung kata tidak pantas / tidak etis. Harap sunting pendapat Anda agar sesuai etika Pancasila.</p>
+                    <div class="flex items-center gap-2 pt-1 text-[10px] text-rose-500">
+                        <span class="bg-rose-100 text-rose-800 px-1.5 py-0.2 rounded font-semibold text-[9px]"><i class="fa-solid fa-circle-xmark mr-0.5"></i> Gagal Moderasi</span>
+                    </div>
+                `;
+                showNotification("Peringatan: Komentar mengandung kata kurang sopan!", "error");
+            } else {
+                newComment.className = "bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs space-y-1.5 animate-fadeIn";
+                newComment.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <img src="${userProfile.avatar}" alt="user" class="w-6 h-6 rounded-full object-cover">
+                        <div class="flex-grow flex justify-between items-center">
+                            <span class="font-bold text-slate-900">${userProfile.name} (SSO Terverifikasi)</span>
+                            <span class="text-[10px] text-slate-400">Baru saja</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed">${escapeHTML(text)}</p>
+                    <div class="flex items-center gap-2 pt-1 text-[10px] text-slate-400">
+                        <span class="bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded font-semibold text-[9px]"><i class="fa-solid fa-check mr-0.5"></i> Lolos Moderasi</span>
+                    </div>
+                `;
+                showNotification("Komentar Anda berhasil dipublikasikan!", "success");
+            }
+
+            commentList.insertBefore(newComment, commentList.firstChild);
+            input.value = "";
+        }
+
+        // Helper to escape HTML characters
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Page 3: Vote simulation
+        function vote(element, direction) {
+            const container = element.parentElement;
+            const countSpan = container.querySelector('.vote-count');
+            let currentVotes = parseInt(countSpan.textContent);
+
+            if (direction === 'up') {
+                if (element.classList.contains('text-rose-800')) {
+                    countSpan.textContent = currentVotes - 1;
+                    element.classList.replace('text-rose-800', 'text-slate-400');
+                } else {
+                    countSpan.textContent = currentVotes + 1;
+                    element.classList.replace('text-slate-400', 'text-rose-800');
+                    const downBtn = container.querySelector('.fa-circle-chevron-down').parentElement;
+                    if (downBtn.classList.contains('text-blue-600')) {
+                        downBtn.classList.replace('text-blue-600', 'text-slate-400');
+                    }
+                }
+            } else if (direction === 'down') {
+                if (element.classList.contains('text-blue-600')) {
+                    countSpan.textContent = currentVotes + 1;
+                    element.classList.replace('text-blue-600', 'text-slate-400');
+                } else {
+                    countSpan.textContent = currentVotes - 1;
+                    element.classList.replace('text-slate-400', 'text-blue-600');
+                    const upBtn = container.querySelector('.fa-circle-chevron-up').parentElement;
+                    if (upBtn.classList.contains('text-rose-800')) {
+                        upBtn.classList.replace('text-rose-800', 'text-slate-400');
+                    }
+                }
+            }
+        }
+
+        // Page 3: Submit New Petition with custom User Profile
+        function submitNewPetition(e) {
+            e.preventDefault();
+            const category = document.getElementById('newPetCategory').value;
+            const title = document.getElementById('newPetTitle').value.trim();
+            const desc = document.getElementById('newPetDesc').value.trim();
+
+            if (!title || !desc) return;
+
+            let categoryBadgeHTML = "";
+            if (category === "Fasilitas") {
+                categoryBadgeHTML = '<span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded text-[10px]">Fasilitas Kampus</span>';
+            } else if (category === "Keuangan") {
+                categoryBadgeHTML = '<span class="bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded text-[10px]">Transparansi Dana</span>';
+            } else {
+                categoryBadgeHTML = '<span class="bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded text-[10px]">Kekerasan Seksual & Keamanan</span>';
+            }
+
+            const petitionContainer = document.getElementById('petitionContainer');
+            const newCard = document.createElement('div');
+            newCard.className = "bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex gap-6 hover:shadow-md transition-shadow petition-card";
+            newCard.setAttribute('data-category', category);
+
+            newCard.innerHTML = `
+                <div class="flex flex-col items-center gap-1.5 p-2 bg-slate-50 rounded-xl h-max">
+                    <button onclick="vote(this, 'up')" class="text-slate-400 hover:text-rose-800 transition-colors">
+                        <i class="fa-solid fa-circle-chevron-up text-xl"></i>
+                    </button>
+                    <span class="font-bold text-sm text-slate-800 vote-count">1</span>
+                    <button onclick="vote(this, 'down')" class="text-slate-400 hover:text-blue-600 transition-colors">
+                        <i class="fa-solid fa-circle-chevron-down text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-3 flex-grow">
+                    <div class="flex items-center gap-2">
+                        ${categoryBadgeHTML}
+                        <div class="flex items-center gap-1.5">
+                            <img src="${userProfile.avatar}" alt="user" class="w-5 h-5 rounded-full object-cover">
+                            <span class="text-xs text-slate-400">Oleh: ${userProfile.name} • ${userProfile.prodi} • Baru saja</span>
+                        </div>
+                    </div>
+                    <h3 class="font-bold text-base text-slate-900 hover:text-rose-800 cursor-pointer">${escapeHTML(title)}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(desc)}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                        <span class="text-slate-500 font-semibold"><i class="fa-solid fa-user-check mr-1.5"></i> Dibutuhkan: 100 pendukung</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 mr-1.5 bg-slate-400 rounded-full"></span> Belum Ditanggapi
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            petitionContainer.insertBefore(newCard, petitionContainer.firstChild);
+
+            document.getElementById('newPetTitle').value = "";
+            document.getElementById('newPetDesc').value = "";
+            closeModal('petitionModal');
+            showNotification("Aspirasi Anda berhasil diajukan ke Town Hall!", "success");
+        }
+
+        // Page 3: Filter category
+        function filterPetitions(category) {
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-rose-800', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            });
+
+            event.currentTarget.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            event.currentTarget.classList.add('bg-rose-800', 'text-white');
+
+            const cards = document.querySelectorAll('.petition-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Page 3: Search filters
+        function searchPetition(input) {
+            const query = input.value.toLowerCase();
+            const cards = document.querySelectorAll('.petition-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const desc = card.querySelector('p').textContent.toLowerCase();
+
+                if (title.includes(query) || desc.includes(query)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+
+        // ==================== CIVIC EDUCATION QUIZ LOGIC ====================
+        const quizQuestions = [
+            {
+                q: "Sebagai mahasiswa Pendidikan Multimedia, tindakan mana yang mencerminkan pengamalan Pancasila Sila ke-3 (Persatuan Indonesia) di jagat maya?",
+                options: [
+                    "Menyebarkan meme yang menyudutkan kelompok suku lain demi kebebasan berpendapat.",
+                    "Membuat produk portofolio animasi/multimedia bertema edukasi toleransi keberagaman nusantara.",
+                    "Hanya berteman dan bekerja sama dengan mahasiswa satu daerah asal saja.",
+                    "Menolak berdiskusi dalam musyawarah pimpinan ormawa."
+                ],
+                correct: 1,
+                explain: "Sila ke-3 menekankan kebersamaan dan cinta tanah air. Membuat karya multimedia edukatif bertema keberagaman nusantara merupakan implementasi nyata dalam mempertahankan persatuan melalui keahlian akademik."
+            },
+            {
+                q: "UUD NRI Tahun 1945 menjamin hak asasi berkumpul, berserikat, dan mengemukakan pendapat. Hal ini tercantum dalam pasal?",
+                options: [
+                    "Pasal 27 Ayat 1",
+                    "Pasal 28",
+                    "Pasal 30",
+                    "Pasal 31"
+                ],
+                correct: 1,
+                explain: "Pasal 28 UUD 1945 mengatur hak kemerdekaan berserikat, berkumpul, dan mengeluarkan pendapat baik secara lisan maupun tulisan sebagai pilar utama demokrasi."
+            },
+            {
+                q: "Bagaimana sikap demokratis yang luhur sesuai Sila ke-4 Pancasila jika usulan Anda ditolak dalam rapat ormawa BEM?",
+                options: [
+                    "Melakukan pemboikotan program kerja BEM secara pasif.",
+                    "Menerima keputusan musyawarah mufakat secara ikhlas, lapang dada, dan ikut menyukseskan program.",
+                    "Memaksa panitia untuk mengulang rapat hingga usulan saya diterima.",
+                    "Meluapkan amarah dan membuat utas di media sosial yang menyudutkan organisasi."
+                ],
+                correct: 1,
+                explain: "Sila ke-4 mengajarkan kita untuk mengutamakan musyawarah untuk mufakat dengan rasa tanggung jawab sosial serta berlapang dada menerima hasil kesepakatan bersama."
+            },
+            {
+                q: "Apa yang dimaksud dengan asas Akuntabilitas Publik dalam kepemimpinan kelembagaan mahasiswa?",
+                options: [
+                    "Kemampuan pemimpin ormawa untuk mengatur anggaran secara rahasia dan sepihak.",
+                    "Tanggung jawab pemimpin untuk mempertanggungjawabkan setiap tindakan, anggaran, dan kinerjanya secara transparan kepada mahasiswa pembayar UKT.",
+                    "Kewajiban pemimpin untuk mengikuti seluruh instruksi dari pimpinan universitas saja.",
+                    "Hak prerogatif ketua BEM untuk membatalkan petisi dari mahasiswa."
+                ],
+                correct: 1,
+                explain: "Akuntabilitas publik adalah asas keterbukaan yang mewajibkan seluruh pengelola ormawa membeberkan laporan kegiatan dan keuangan secara transparan kepada konstituennya."
+            },
+            {
+                q: "Pendidikan Kewarganegaraan (PKn) di perguruan tinggi berorientasi mendidik mahasiswa menjadi 'Smart & Good Citizen'. Apa arti utama dari konsep tersebut?",
+                options: [
+                    "Mahasiswa yang menguasai teknologi canggih tanpa memikirkan etika kepribadian bangsa.",
+                    "Warga negara yang cerdas secara akademik sekaligus berintegritas moral, taat hukum, dan aktif peduli terhadap persoalan bangsa.",
+                    "Warga negara yang hanya mementingkan keuntungan finansial pribadi (individualisme).",
+                    "Mahasiswa yang kritis namun tidak mau terlibat dalam proses kontribusi pembangunan."
+                ],
+                correct: 1,
+                explain: "Smart and Good Citizen adalah perpaduan kecerdasan intelektual, emosional, dan sosial yang berkontribusi aktif memberikan solusi bagi persoalan sosial kemasyarakatan di sekitarnya."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let selectedOptionIndex = null;
+        let quizScore = 0;
+
+        function startQuiz() {
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            quizScore = 0;
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            selectedOptionIndex = null;
+            const qData = quizQuestions[currentQuestionIndex];
+
+            // Update Progress bar & UI Text
+            document.getElementById('currentQuestionNum').textContent = currentQuestionIndex + 1;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('questionText').textContent = qData.q;
+
+            // Render Options
+            const container = document.getElementById('quizOptionsContainer');
+            container.innerHTML = "";
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left text-xs p-3.5 border border-slate-200 rounded-xl hover:border-rose-900 hover:bg-slate-50 transition-all flex items-start gap-3 outline-none";
+                btn.onclick = () => selectQuizOption(idx);
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center font-bold text-[10px] text-slate-500 flex-shrink-0" id="opt-badge-${idx}">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-slate-700 font-medium">${opt}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Reset Next button state
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.className = "bg-slate-300 text-slate-500 font-bold text-xs px-5 py-2.5 rounded-lg cursor-not-allowed";
+            nextBtn.disabled = true;
+        }
+
+        function selectQuizOption(idx) {
+            selectedOptionIndex = idx;
+            
+            // Visual highlight selected
+            const container = document.getElementById('quizOptionsContainer');
+            const buttons = container.querySelectorAll('button');
+            
+            buttons.forEach((btn, bIdx) => {
+                const badge = btn.querySelector('span');
+                if (bIdx === idx) {
+                    btn.className = "w-full text-left text-xs p-3.5 border-2 border-rose-800 bg-rose-50 rounded-xl transition-all flex items-start gap-3 outline-none shadow-sm";
+                    badge.className = "w-5 h-5 rounded-full bg-rose-800 text-white flex items-center justify-center font-bold text-[10px] flex-shrink-0";
+                } else {
+                    btn.className = "w-full text-left text-xs p-3.5 border border-slate-200 rounded-xl hover:border-rose-800 transition-all flex items-start gap-3 outline-none";
+                    badge.className = "w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-[10px] flex-shrink-0";
+                }
+            });
+
+            // Activate Next/Submit
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.className = "bg-rose-800 hover:bg-rose-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors cursor-pointer shadow-sm";
+            nextBtn.disabled = false;
+        }
+
+        function nextQuizQuestion() {
+            if (selectedOptionIndex === null) return;
+
+            // Score evaluation
+            const qData = quizQuestions[currentQuestionIndex];
+            if (selectedOptionIndex === qData.correct) {
+                quizScore += 20; // 5 questions, so each is worth 20 points
+            }
+
+            // Move to next question or end
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+            document.getElementById('finalQuizScore').textContent = `${quizScore}/100`;
+
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const subtitle = document.getElementById('resultSubtitle');
+
+            if (quizScore >= 80) {
+                icon.className = "w-24 h-24 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center mx-auto text-4xl shadow-md border border-emerald-200 animate-fadeIn";
+                icon.innerHTML = '<i class="fa-solid fa-trophy animate-bounce text-emerald-600"></i>';
+                title.textContent = "Luar Biasa! Demokrat Sejati!";
+                subtitle.textContent = "Wawasan Kewarganegaraan Anda sangat matang dan siap memimpin organisasi.";
+            } else if (quizScore >= 60) {
+                icon.className = "w-24 h-24 bg-amber-100 text-amber-800 rounded-full flex items-center justify-center mx-auto text-4xl shadow-md border border-amber-200 animate-fadeIn";
+                icon.innerHTML = '<i class="fa-solid fa-medal text-amber-600"></i>';
+                title.textContent = "Bagus! Cukup Berwawasan!";
+                subtitle.textContent = "Pertahankan dan terus aplikasikan nilai Pancasila di lingkungan UPI Cibiru.";
+            } else {
+                icon.className = "w-24 h-24 bg-rose-100 text-rose-800 rounded-full flex items-center justify-center mx-auto text-4xl shadow-md border border-rose-200 animate-fadeIn";
+                icon.innerHTML = '<i class="fa-solid fa-book-open text-rose-600"></i>';
+                title.textContent = "Butuh Belajar Lagi";
+                subtitle.textContent = "Wawasan Civic-mu perlu diasah kembali melalui bimbingan mata kuliah PKN UPI.";
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            startQuiz();
+        }
+
+
+        // ==================== PDF EXPORT FUNCTIONS (html2pdf.js) ====================
+        
+        // Export 1: Raport Realisasi BEM (PDF)
+        function exportBEMReport() {
+            showNotification("Menyiapkan ekspor Raport BEM...", "success");
+
+            // Temporary document wrapper structured for printing
+            const element = document.createElement('div');
+            element.className = "p-8 bg-white text-slate-800 font-sans space-y-6";
+            element.innerHTML = `
+                <!-- Header Dokumen Resmi -->
+                <div class="text-center border-b-4 border-double border-slate-900 pb-4">
+                    <h1 class="text-xl font-black uppercase tracking-wider text-slate-900">UNIVERSITAS PENDIDIKAN INDONESIA</h1>
+                    <h2 class="text-lg font-bold uppercase tracking-wide text-rose-900">KAMPUS DAERAH CIBIRU</h2>
+                    <h3 class="text-sm font-semibold text-slate-600">PROGRAM STUDI PENDIDIKAN MULTIMEDIA</h3>
+                    <p class="text-[10px] text-slate-500 italic mt-0.5">Sekretariat Bersama BEM REMA UPI Cibiru, Bandung, Jawa Barat</p>
+                </div>
+
+                <!-- Judul Laporan -->
+                <div class="space-y-1 text-center py-2">
+                    <h2 class="text-base font-extrabold uppercase tracking-wide">LEMBAR RAPORT REALISASI PROGRAM KERJA</h2>
+                    <p class="text-xs text-slate-500">Masa Jabatan Periode 2025/2026</p>
+                </div>
+
+                <!-- Informasi Pimpinan BEM -->
+                <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <p><span class="text-slate-500 block">Ketua BEM:</span> <strong class="text-slate-900 text-sm">Muhamad Ilham Assidik</strong></p>
+                        <p class="mt-1.5"><span class="text-slate-500 block">NIM Ketua BEM:</span> <strong class="text-slate-900">2510793</strong></p>
+                    </div>
+                    <div>
+                        <p><span class="text-slate-500 block">Wakil Ketua BEM:</span> <strong class="text-slate-900 text-sm">Adriel Ramadhan</strong></p>
+                        <p class="mt-1.5"><span class="text-slate-500 block">Program Studi:</span> <strong class="text-slate-900">Pendidikan Multimedia</strong></p>
+                    </div>
+                </div>
+
+                <!-- Realisasi Data -->
+                <div class="space-y-4 pt-2">
+                    <h3 class="font-bold text-sm border-b border-slate-200 pb-1.5 text-slate-900">DAFTAR CAPAIAN PROGRAM KERJA UTAMA</h3>
+                    
+                    <!-- Proker 1 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-bold text-slate-900">1. Advokasi Integrasi Lab Pendidikan Multimedia</span>
+                            <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">90% Selesai (Sangat Baik)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Upgrade spesifikasi komputer laborat untuk kebutuhan rendering video dan pemodelan 3D interaktif.</p>
+                    </div>
+
+                    <!-- Proker 2 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-bold text-slate-900">2. Penyaluran Aspirasi UKT Bersasaran UPI</span>
+                            <span class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">60% Berjalan (Cukup Baik)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Proses banding penyesuaian nominal UKT bagi mahasiswa berlatar belakang ekonomi khusus agar tepat sasaran.</p>
+                    </div>
+
+                    <!-- Proker 3 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-bold text-slate-900">3. Festival Kreasi Digital & Kewirausahaan Kreatif</span>
+                            <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">15% Tertunda (Evaluasi)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Mengalami kendala sinkronisasi jadwal dengan Kalender Akademik Universitas. Sedang dievaluasi tanggal pengganti.</p>
+                    </div>
+                </div>
+
+                <!-- Tanda Tangan / Legalisasi Mufakat -->
+                <div class="pt-8 grid grid-cols-2 gap-4 text-center text-xs">
+                    <div class="space-y-12">
+                        <p class="font-semibold text-slate-500">Ketua BEM REMA UPI Cibiru</p>
+                        <div class="space-y-0.5">
+                            <p class="font-bold underline text-slate-900">Muhamad Ilham Assidik</p>
+                            <p class="text-[10px] text-slate-500">NIM. 2510793</p>
+                        </div>
+                    </div>
+                    <div class="space-y-12">
+                        <p class="font-semibold text-slate-500">Wakil Ketua BEM</p>
+                        <div class="space-y-0.5">
+                            <p class="font-bold underline text-slate-900">Adriel Ramadhan</p>
+                            <p class="text-[10px] text-slate-500">Pendidikan Multimedia</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inisiasi Footer -->
+                <div class="border-t border-slate-200 pt-4 text-center text-[9px] text-slate-400">
+                    Dokumen ini diinisiasi oleh Pendidikan Kaum Tertindas, Suara Kita, dan Citizenship UPI Cibiru sebagai bahan ujian dan pembelajaran demokrasi praktis.
+                </div>
+            `;
+
+            const opt = {
+                margin:       0.5,
+                filename:     `Laporan_Realisasi_BEM_UPI_Cibiru_2026.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Export 2: Aspirasi/Petisi Kolektif (PDF)
+        function exportAspirasiPDF() {
+            showNotification("Menyiapkan dokumen ekspor aspirasi...", "success");
+
+            // Compile current list of petitions
+            const cards = document.querySelectorAll('.petition-card');
+            let contentHTML = "";
+
+            cards.forEach((card, idx) => {
+                const category = card.querySelector('span.rounded').textContent;
+                const author = card.querySelector('.text-slate-400').textContent;
+                const title = card.querySelector('h3').textContent;
+                const desc = card.querySelector('p').textContent;
+                const votes = card.querySelector('.vote-count').textContent;
+
+                contentHTML += `
+                    <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-2 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold uppercase text-[9px] px-2 py-0.5 bg-slate-200 rounded text-slate-800">${category}</span>
+                            <span class="font-extrabold text-rose-800"><i class="fa-solid fa-thumbs-up mr-1"></i> Dukungan: ${votes} Mahasiswa</span>
+                        </div>
+                        <h4 class="font-extrabold text-sm text-slate-900">${idx + 1}. ${title}</h4>
+                        <p class="text-slate-600 leading-relaxed">${desc}</p>
+                        <p class="text-[10px] text-slate-400 italic">${author}</p>
+                    </div>
+                `;
+            });
+
+            const element = document.createElement('div');
+            element.className = "p-8 bg-white text-slate-800 font-sans space-y-6";
+            element.innerHTML = `
+                <div class="text-center border-b-4 border-double border-slate-900 pb-4">
+                    <h1 class="text-xl font-black uppercase tracking-wider text-slate-900">UNIVERSITAS PENDIDIKAN INDONESIA</h1>
+                    <h2 class="text-lg font-bold uppercase tracking-wide text-rose-900">KAMPUS DAERAH CIBIRU</h2>
+                    <h3 class="text-sm font-semibold text-slate-600">FORUM ASPIRASI & TOWN HALL DIGITAL MAHASISWA</h3>
+                </div>
+
+                <div class="space-y-1 text-center py-2">
+                    <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">BERKAS DOKUMEN ADVOKASI ASPIRASI KOLEKTIF</h2>
+                    <p class="text-xs text-slate-500">Dicetak Pada: 2026 • Akuntabilitas Berdemokrasi</p>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="font-bold text-sm border-b border-slate-200 pb-1.5 text-slate-900">DAFTAR TUNTUTAN & MASALAH LAPANGAN</h3>
+                    <div class="space-y-4">
+                        ${contentHTML}
+                    </div>
+                </div>
+
+                <!-- Penutup Advokasi -->
+                <div class="pt-6 text-xs text-slate-600 leading-relaxed bg-rose-50 p-4 rounded-xl border border-rose-100">
+                    <strong>Pernyataan Sikap:</strong> Aspirasi di atas merupakan suara murni civitas akademika UPI Kampus Cibiru yang dihimpun melalui sirkulasi demokratis demi terwujudnya keadilan, keamanan kampus, serta peningkatan kapasitas sarana praktikum Pendidikan Multimedia.
+                </div>
+
+                <!-- Tanda Tangan -->
+                <div class="pt-6 flex justify-end text-center text-xs">
+                    <div class="space-y-12">
+                        <p class="font-semibold text-slate-500">Dicetak Secara Terbuka Oleh:</p>
+                        <div class="space-y-0.5">
+                            <p class="font-bold underline text-slate-900">${userProfile.name}</p>
+                            <p class="text-[10px] text-slate-500">NIM. ${userProfile.nim} (${userProfile.prodi})</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inisiasi Footer -->
+                <div class="border-t border-slate-200 pt-4 text-center text-[9px] text-slate-400">
+                    Platform Kolaborasi yang Didukung oleh: Pendidikan Kaum Tertindas, Suara Kita, dan Citizenship UPI Cibiru.
+                </div>
+            `;
+
+            const opt = {
+                margin:       0.5,
+                filename:     `Dokumen_Aspirasi_Kolektif_UPI_Cibiru.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+
+
+        // ==================== INIT & CHART SETUP ====================
+        window.onload = function() {
+            const ctx = document.getElementById('bemRealisasiChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tuntas Realisasi', 'Sedang Berjalan', 'Belum Terlaksana'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: [
+                            '#10b981', // emerald-500
+                            '#f59e0b', // amber-500
+                            '#ef4444'  // rose-500
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: {
+                                    size: 10,
+                                    family: "'Plus Jakarta Sans', sans-serif"
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        };
+    </script>
+</body>
+</html>
